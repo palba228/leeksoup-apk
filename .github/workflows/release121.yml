@@ -1,0 +1,21 @@
+name: Publish signed Android 1.21
+on:
+  push:
+    branches: [publish-121]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo 'a83fd7f12176d1a8147d8d2bc89f268c163254b00fbbadd2284028a29d3f1a9f  LeekSoup-1.21.apk' | sha256sum -c -
+          gh release create v1.21 LeekSoup-1.21.apk --target "$GITHUB_SHA" --title "LeekSoup 1.21" --notes "Android. Доработана обработка ссылок ЦДЗ и переходов к библиотеке. Включены все сетевые улучшения 1.20."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.21/LeekSoup-1.21.apk -o public.apk
+          cmp public.apk LeekSoup-1.21.apk
