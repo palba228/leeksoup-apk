@@ -1,0 +1,21 @@
+name: Publish signed Android 1.19
+on:
+  push:
+    branches: [publish-119]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo 'd5bcc6317a1fa2d705b6efead1f4655e2eeac66a55f1a9d18abe8897f5cd1930  LeekSoup-1.19.apk' | sha256sum -c -
+          gh release create v1.19 LeekSoup-1.19.apk --target "$GITHUB_SHA" --title "LeekSoup 1.19" --notes "Android. Приоритет основной модели в текстовых ЦДЗ, название модели в чате и обновление настроек при смене сети."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.19/LeekSoup-1.19.apk -o public.apk
+          cmp public.apk LeekSoup-1.19.apk
