@@ -1,0 +1,21 @@
+name: Publish signed Android 1.17
+on:
+  push:
+    branches: [publish-117]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo '4b5795777270d9303eb4abc6d76e3046c29ed35c7c1ac56b795d25f5d3dbd0be  LeekSoup-1.17.apk' | sha256sum -c -
+          gh release create v1.17 LeekSoup-1.17.apk --target "$GITHUB_SHA" --title "LeekSoup 1.17" --notes "Android. Улучшена проверка прав администратора при нестабильном соединении."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.17/LeekSoup-1.17.apk -o public.apk
+          cmp public.apk LeekSoup-1.17.apk
