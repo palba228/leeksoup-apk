@@ -1,0 +1,22 @@
+name: Publish signed Android 1.26
+on:
+  push:
+    branches: [publish-126]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.26.apk
+          echo '43488549728cf1784ca36882ed55421cd498a3b54d9762f546aca3bf6d11df79  LeekSoup-1.26.apk' | sha256sum -c -
+          gh release create v1.26 LeekSoup-1.26.apk --target "$GITHUB_SHA" --title "LeekSoup 1.26" --notes "Android. Исправленные ответы при повторном решении ЦДЗ, проверка записи в базу и управление настройками из чата агента."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.26/LeekSoup-1.26.apk -o public.apk
+          cmp public.apk LeekSoup-1.26.apk
