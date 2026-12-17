@@ -1,0 +1,21 @@
+name: Publish signed Android 1.24
+on:
+  push:
+    branches: [publish-124]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo 'fc9116f570de7f7169c1060bf8e07d46a84a5e16879ad9e706ee413323c7ab92  LeekSoup-1.24.apk' | sha256sum -c -
+          gh release create v1.24 LeekSoup-1.24.apk --target "$GITHUB_SHA" --title "LeekSoup 1.24" --notes "Android. Домашка по дням, черновик чата, агент для ответов и перепроверка заданий ЦДЗ."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.24/LeekSoup-1.24.apk -o public.apk
+          cmp public.apk LeekSoup-1.24.apk
