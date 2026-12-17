@@ -1,0 +1,21 @@
+name: Publish signed Android 1.22
+on:
+  push:
+    branches: [publish-122]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo '874bf2f1bf2e694cdbb5b7927065b03051dac67d53b2ecd7c885e5c01563056a  LeekSoup-1.22.apk' | sha256sum -c -
+          gh release create v1.22 LeekSoup-1.22.apk --target "$GITHUB_SHA" --title "LeekSoup 1.22" --notes "Android. Переключатель защищённого DNS сохраняет настройку перед обновлением сетевых соединений. При недоступности защищённого DNS используется системный."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.22/LeekSoup-1.22.apk -o public.apk
+          cmp public.apk LeekSoup-1.22.apk
