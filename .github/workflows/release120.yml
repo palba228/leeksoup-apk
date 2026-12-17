@@ -1,0 +1,21 @@
+name: Publish signed Android 1.20
+on:
+  push:
+    branches: [publish-120]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo '4f3776ce9892a63af89fa637ee33b062fe027e177a48871bc9c853bd5a64fa81  LeekSoup-1.20.apk' | sha256sum -c -
+          gh release create v1.20 LeekSoup-1.20.apk --target "$GITHUB_SHA" --title "LeekSoup 1.20" --notes "Android. Быстрый выбор IPv4 и IPv6. В разделе «Вид» добавлен защищённый DNS через Cloudflare для базы, ИИ и обновлений. По умолчанию выключен."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.20/LeekSoup-1.20.apk -o public.apk
+          cmp public.apk LeekSoup-1.20.apk
