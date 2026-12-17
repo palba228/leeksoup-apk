@@ -1,0 +1,22 @@
+name: Publish signed Android 1.28
+on:
+  push:
+    branches: [publish-128]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.28.apk
+          echo '76e10ec4641dbf8e919486d6f683ee732c7d63210f15f9bcfd8b60b1758da977  LeekSoup-1.28.apk' | sha256sum -c -
+          gh release create v1.28 LeekSoup-1.28.apk --target "$GITHUB_SHA" --title "LeekSoup 1.28" --notes "Android. Усиленная проверка после ошибок, точечные правки пропусков в агенте и обновлённые стеклянные панели."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.28/LeekSoup-1.28.apk -o public.apk
+          cmp public.apk LeekSoup-1.28.apk
