@@ -1,0 +1,21 @@
+name: Publish signed Android 1.23
+on:
+  push:
+    branches: [publish-123]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo 'b2d14935f4f3b32f4e77f411c16c19a622627f3aba8090e86befbbb1e90efed6  LeekSoup-1.23.apk' | sha256sum -c -
+          gh release create v1.23 LeekSoup-1.23.apk --target "$GITHUB_SHA" --title "LeekSoup 1.23" --notes "Android. Настройки провайдера ИИ передаются через Vercel с проверкой прав в Supabase. После сохранения приложение сверяет активный профиль с сервером."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.23/LeekSoup-1.23.apk -o public.apk
+          cmp public.apk LeekSoup-1.23.apk
