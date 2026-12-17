@@ -1,0 +1,22 @@
+name: Publish signed Android 1.29
+on:
+  push:
+    branches: [publish-129]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.29.apk
+          echo 'f16f7123cf03bcdb6f37ef4355b9ff54ca4b3d42d78d76d4a18f6e6e46a9dff8  LeekSoup-1.29.apk' | sha256sum -c -
+          gh release create v1.29 LeekSoup-1.29.apk --target "$GITHUB_SHA" --title "LeekSoup 1.29" --notes "Android. Исправлена нумерация карточек при заполнении пропусков. Проверка порядка построения и заданий на теорему Фалеса."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.29/LeekSoup-1.29.apk -o public.apk
+          cmp public.apk LeekSoup-1.29.apk
