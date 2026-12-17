@@ -1,0 +1,21 @@
+name: Publish signed Android 1.16
+on:
+  push:
+    branches: [publish-116]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo 'a2d0cc6838b787a079f581650f413504a22600f0b9cc10d406ceaa37167d89dd  LeekSoup-1.16.apk' | sha256sum -c -
+          gh release create v1.16 LeekSoup-1.16.apk --target "$GITHUB_SHA" --title "LeekSoup 1.16" --notes "Android. Обновлены диктовка и меню чата."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.16/LeekSoup-1.16.apk -o public.apk
+          cmp public.apk LeekSoup-1.16.apk
