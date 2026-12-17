@@ -1,0 +1,22 @@
+name: Publish signed Android 1.25
+on:
+  push:
+    branches: [publish-125]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.25.apk
+          echo 'fc4219c90e85b2aa75e7f082a31e9252d4d83f74c5db6fe3fee54a53d3f18ba5  LeekSoup-1.25.apk' | sha256sum -c -
+          gh release create v1.25 LeekSoup-1.25.apk --target "$GITHUB_SHA" --title "LeekSoup 1.25" --notes "Android. Чат агента с выбором ЦДЗ и перепроверкой ошибок. Диктовка без сети, упрощённые настройки и дневник, калькулятор с чистого листа. Убрана блокировка при выходе."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.25/LeekSoup-1.25.apk -o public.apk
+          cmp public.apk LeekSoup-1.25.apk
