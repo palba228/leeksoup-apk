@@ -1,0 +1,22 @@
+name: Publish signed Android 1.27
+on:
+  push:
+    branches: [publish-127]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.27.apk
+          echo 'e05b8222a31e8fc4fd0aecd41c89ba1b88a504312f23e23eaee5010cb8e49ef1  LeekSoup-1.27.apk' | sha256sum -c -
+          gh release create v1.27 LeekSoup-1.27.apk --target "$GITHUB_SHA" --title "LeekSoup 1.27" --notes "Android. Новый экран агента, карточки ЦДЗ, проверка конфликтов ответов и обновление базы."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.27/LeekSoup-1.27.apk -o public.apk
+          cmp public.apk LeekSoup-1.27.apk
