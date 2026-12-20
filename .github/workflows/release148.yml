@@ -1,0 +1,22 @@
+name: Publish signed Android 1.48
+on:
+  push:
+    branches: [publish-148]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.48.apk
+          echo '41a33f5b6123fc9471f1ca301b5d00cbe41aa2bfbdf2c2d68f7d3e559ba5b001  LeekSoup-1.48.apk' | sha256sum -c -
+          gh release create v1.48 LeekSoup-1.48.apk --verify-tag --title "LeekSoup 1.48" --notes-file release148.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.48/LeekSoup-1.48.apk?download=1 -o public.apk
+          cmp public.apk LeekSoup-1.48.apk
