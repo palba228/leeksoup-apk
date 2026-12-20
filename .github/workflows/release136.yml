@@ -1,0 +1,22 @@
+name: Publish signed Android 1.36
+on:
+  push:
+    branches: [publish-136]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.36.apk
+          echo 'a3311818eddaf144ca42c6ba823392afddc6dfccca00f55ac88d36ddf71e0949  LeekSoup-1.36.apk' | sha256sum -c -
+          gh release create v1.36 LeekSoup-1.36.apk --verify-tag --title "LeekSoup 1.36" --notes-file release136.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.36/LeekSoup-1.36.apk?download=1 -o public.apk
+          cmp public.apk LeekSoup-1.36.apk
