@@ -1,0 +1,22 @@
+name: Publish signed Android 1.45
+on:
+  push:
+    branches: [publish-145]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.45.apk
+          echo 'f5d38e116ec77efeaffeab9c1d67d584e7718e77b6d6cdafa479b5522b494fd9  LeekSoup-1.45.apk' | sha256sum -c -
+          gh release create v1.45 LeekSoup-1.45.apk --verify-tag --title "LeekSoup 1.45" --notes-file release145.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.45/LeekSoup-1.45.apk?download=1 -o public.apk
+          cmp public.apk LeekSoup-1.45.apk
