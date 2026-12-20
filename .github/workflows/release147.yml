@@ -1,0 +1,22 @@
+name: Publish signed Android 1.47
+on:
+  push:
+    branches: [publish-147]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-1.47.apk
+          echo 'e29555946a58a5c986df04e14681fa2b6d63c107f7b1e693eabd83f9a5a29864  LeekSoup-1.47.apk' | sha256sum -c -
+          gh release create v1.47 LeekSoup-1.47.apk --verify-tag --title "LeekSoup 1.47" --notes-file release147.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 3 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v1.47/LeekSoup-1.47.apk?download=1 -o public.apk
+          cmp public.apk LeekSoup-1.47.apk
