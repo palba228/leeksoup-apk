@@ -1,0 +1,22 @@
+name: Publish signed Android 2.5
+on:
+  push:
+    branches: [publish-250]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.aa apk.part.ab > LeekSoup-2.5.apk
+          echo '1863b6fa62302ce82ac48699e9697f5aee5bdbcddf3b9dbf3ad641d64be1d518  LeekSoup-2.5.apk' | sha256sum -c -
+          gh release create v2.5 LeekSoup-2.5.apk --target main --title 'LeekSoup 2.5 (156)' --notes-file release-250.md --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 4 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v2.5/LeekSoup-2.5.apk -o public.apk
+          cmp public.apk LeekSoup-2.5.apk
