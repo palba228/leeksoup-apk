@@ -1,0 +1,19 @@
+name: Publish Nothing 02 test APK
+on:
+  push:
+    branches: [publish-nothing-02-test]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-Nothing-02-TEST.apk
+          echo 'ba31efcc57a118e110f50ca15819c9fa9270f042439e9819b3f17888cbaf58d5  LeekSoup-Nothing-02-TEST.apk' | sha256sum -c -
+          gh release create nothing-02-test LeekSoup-Nothing-02-TEST.apk --prerelease --latest=false --title "LeekSoup · Nothing 02 TEST" --notes "Тестовая сборка Android. Устанавливается рядом с основной версией. Для дневника потребуется отдельный вход."
+        env:
+          GH_TOKEN: ${{ github.token }}
