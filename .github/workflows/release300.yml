@@ -1,0 +1,24 @@
+name: Publish signed Android 3.0
+on:
+  push:
+    branches: [publish-300-b201]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          cat apk.part.* > LeekSoup-3.0.apk
+          echo '972f544700a859f3f168b48e5d7001dd69f2f7f188685df4da2d185b2061620c  LeekSoup-3.0.apk' | sha256sum -c -
+          gh release upload v3.0 LeekSoup-3.0.apk
+          gh release edit v3.0 --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          curl -fsSL --retry 4 --retry-all-errors https://github.com/palba228/leeksoup-apk/releases/download/v3.0/LeekSoup-3.0.apk?download=1 -o public.apk
+          cmp public.apk LeekSoup-3.0.apk
