@@ -1,0 +1,19 @@
+name: Publish standalone Nothing 3.0.5
+on:
+  push:
+    branches: [publish-n305]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-3.0.5-Nothing.apk
+          echo '1a410febeb087f4e78877578fe9bd53366532995182e2fe6441dd141b8a7c7dc  LeekSoup-3.0.5-Nothing.apk' | sha256sum -c -
+          gh release create nothing-305-local LeekSoup-3.0.5-Nothing.apk --latest=false --title "LeekSoup 3.0.5 · Nothing · Локальная подпись" --notes "Обновление локальной версии Nothing 3.0.1. Включает изменения 3.0.4. Несовместимо с подписью основной ветки. Не удаляйте установленное приложение без резервной копии."
+        env:
+          GH_TOKEN: ${{ github.token }}
