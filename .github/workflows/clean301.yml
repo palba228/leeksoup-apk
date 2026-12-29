@@ -1,0 +1,19 @@
+name: Publish standalone Nothing 3.0.1
+on:
+  push:
+    branches: [publish-clean301]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat apk.part.* > LeekSoup-3.0.1-Nothing.apk
+          echo 'e0bca4275ddf9994851e4f318c6f1285d30216aa51b1f80d84437a00db9c22e7  LeekSoup-3.0.1-Nothing.apk' | sha256sum -c -
+          gh release create nothing-301-clean LeekSoup-3.0.1-Nothing.apk --latest=false --title "LeekSoup 3.0.1 · Nothing · Только чистая установка" --notes "Сборка release с локальной подписью. Не обновляет официальные версии 2.9 и 3.0. Не удаляйте установленное приложение без резервной копии. Автообновления с другой подписью не установятся."
+        env:
+          GH_TOKEN: ${{ github.token }}
